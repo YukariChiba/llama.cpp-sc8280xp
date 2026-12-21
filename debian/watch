@@ -1,0 +1,8 @@
+Version: 5
+
+Source: https://github.com/ggml-org/llama.cpp
+Mode: git
+Matching-Pattern: refs/tags/v@ANY_VERSION@
+Dversionmangle: auto
+Repacksuffix: +dfsg
+Update-Script: debian/uscan-inject-build-number.sh

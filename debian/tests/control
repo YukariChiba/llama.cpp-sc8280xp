@@ -1,0 +1,12 @@
+Tests: upstream-basic
+Depends: dpkg-dev, llama.cpp-tests-sc8280xp
+Restrictions: allow-stderr
+
+Test-Command: debian/tests/llama.cpp-tools
+Features: test-name=backend-cpu
+Depends: llama.cpp-tools-sc8280xp
+Restrictions: skippable, allow-stderr
+
+Tests: download-web-ui
+Depends: llama.cpp-tools-sc8280xp, wget, ca-certificates
+Restrictions: needs-root, needs-internet, allow-stderr

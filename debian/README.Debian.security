@@ -1,0 +1,20 @@
+Using llama.cpp securely
+========================
+
+Upstream currently disclaims security for all utilities, notably llama-server
+and ggml-rpc-server. Do **NOT** use these utilities outside of secure and
+isolated environments.
+
+The utilities are installed via llama.cpp-tools-sc8280xp* and
+llama.cpp-examples-sc8280xp* packages.
+
+Upstream maintains a more comprehensive security guide in SECURITY.md, which
+can be found in
+
+    /usr/share/doc/libllama1-sc8280xp/SECURITY.md
+
+resp.
+
+    /usr/share/doc/<package>/SECURITY.md
+
+for any binary package built by src:llama.cpp-sc8280xp.

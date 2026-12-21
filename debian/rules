@@ -1,0 +1,118 @@
+#!/usr/bin/make -f
+#export DH_VERBOSE = 1
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DPKG_GENSYMBOLS_CHECK_LEVEL = 4
+
+export PYBUILD_NAME=gguf-sc8280xp
+export PYBUILD_DIR=gguf-py
+
+# FOR DEB_VERSION_UPSTREAM
+include /usr/share/dpkg/pkg-info.mk
+
+# llama.cpp's libs are still private, hence the RPATH
+CMAKE_FLAGS = -DCMAKE_INSTALL_RPATH=/usr/lib/$(DEB_HOST_MULTIARCH)/llama \
+              -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF \
+	      -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+	      -DLLAMA_BUILD_COMMIT=Debian \
+	      -DLLAMA_BUILD_UI=OFF \
+	      -DLLAMA_BUILD_NUMBER="$(shell sed 's/^b//' debian/nightly-tag.txt)" \
+	      -DLLAMA_USE_PREBUILT_UI=OFF \
+	      -DLLAMA_USE_SYSTEM_GGML=OFF \
+	      -DGGML_NATIVE=OFF \
+	      -DGGML_BACKEND_DL=OFF \
+	      -DGGML_RPC=ON \
+	      -DGGML_RPC_RDMA=OFF \
+	      -DLLAMA_BUILD_APP=OFF \
+	      -DLLAMA_BUILD_IS_DEV=OFF
+
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure-arch:
+	dh_auto_configure -- $(CMAKE_FLAGS)
+
+override_dh_auto_configure-indep:
+	dh_auto_configure --buildsystem=pybuild
+
+execute_after_dh_auto_build-arch:
+	# We skip some progs because they don't have a --help option
+	# or because their --help option writes to stderr and we don't want
+	# to use --no-discard-stderr (which causes garbled man pages).
+	mkdir -p man/man1
+	for progname in obj-*/bin/llama-*; do \
+		progname_base=$$(basename $$progname); \
+		[ "$$progname_base" != "llama-gen-docs" ] || continue ; \
+		[ "$$progname_base" != "llama-debug-options-parser" ] || continue ; \
+		[ "$$progname_base" != "llama-lookup-merge" ] || continue ; \
+		[ "$$progname_base" != "llama-llava-cli" ] || continue ; \
+		[ "$$progname_base" != "llama-gemma3-cli" ] || continue ; \
+		[ "$$progname_base" != "llama-minicpmv-cli" ] || continue ; \
+		[ "$$progname_base" != "llama-qwen2vl-cli" ] || continue ; \
+		[ "$$progname_base" != "llama-mtmd-debug" ] || continue ; \
+		[ "$$progname_base" != "llama-convert-llama2c-to-ggml" ] || continue ; \
+		help2man \
+			--source=debian \
+			--version-string=$(DEB_VERSION_UPSTREAM) \
+			--name=$$progname_base \
+			--section=1 \
+			--no-info \
+			--help-option="--help | sed 's/^--/  --/'" \
+			$$progname > man/man1/$$progname_base.1; \
+	done
+	sed -i 's/obj\\-.*\///' man/man1/*.1
+	
+execute_after_dh_auto_install-arch:
+	# Build number for the upstream Web UI downloader
+	install -D -m0644 debian/nightly-tag.txt \
+		debian/tmp/usr/share/doc/libllama1-sc8280xp/nightly-tag.txt
+
+	# Bash completion file
+	mkdir -p completions
+	LD_LIBRARY_PATH=debian/tmp/usr/lib/${DEB_HOST_MULTIARCH}:debian/tmp/usr/lib/${DEB_HOST_MULTIARCH}/llama \
+		debian/tmp/usr/bin/llama-cli --device none --completion-bash \
+		> completions/llama-cli
+
+	for progname in debian/tmp/usr/bin/llama-*; do \
+		progname_base=$$(basename $$progname); \
+		[ "$$progname_base" != "llama-cli" ] || continue ; \
+		ln -r -s completions/llama-cli completions/$$progname_base; \
+	done
+
+override_dh_auto_build-indep:
+	dh_auto_build --buildsystem=pybuild
+
+# No tests for now, as many need some kind of model we don't have
+override_dh_auto_test:
+	:
+
+override_dh_auto_install-indep:
+	dh_auto_install --buildsystem=pybuild
+	mkdir -p man/man1
+	for progname in debian/python3-gguf-sc8280xp/usr/bin/gguf-*; do \
+		progname_base=$$(basename $$progname); \
+		[ "$$progname_base" != "gguf-editor-gui" ] || continue ; \
+		PYTHONPATH=gguf-py help2man \
+			--source=debian \
+			--version-string=$(DEB_VERSION_UPSTREAM) \
+			--name=$$progname_base \
+			--section=1 \
+			--no-info \
+			$$progname > man/man1/$$progname_base.1; \
+	done
+	
+	# llama-server systemd service configuration
+	install -D -m0644 debian/llama-server.default debian/llama.cpp-services-sc8280xp/etc/default/llama-server
+
+override_dh_installsystemd:
+	# Do not enable llama-server.service by default
+	dh_installsystemd --no-enable --no-start --name llama-server
+
+override_dh_auto_clean-indep:
+	dh_auto_clean --buildsystem=pybuild
+
+execute_after_dh_auto_clean:
+	rm -f common/build-info.cpp
+
+override_dh_compress:
+	dh_compress -X.py -XSECURITY.md

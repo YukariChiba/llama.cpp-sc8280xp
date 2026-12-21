@@ -1,0 +1,2 @@
+usr/lib/${DEB_HOST_MULTIARCH}/*.so.*
+usr/share/doc/libllama1-sc8280xp/nightly-tag.txt

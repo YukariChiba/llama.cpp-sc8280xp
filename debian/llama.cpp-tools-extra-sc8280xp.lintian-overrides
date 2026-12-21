@@ -1,0 +1,6 @@
+# libllama is not yet stable, so it is installed to a private directory
+llama.cpp-tools-extra-sc8280xp: custom-library-search-path RUNPATH /usr/lib/*/llama [usr/bin/*]
+# These are private libs used by utilities
+llama.cpp-tools-extra-sc8280xp: custom-library-search-path RUNPATH /usr/lib/*/llama [usr/lib/*]
+# This is just a temporary measure (for ggml-rpc-server)
+llama.cpp-tools-extra-sc8280xp: custom-library-search-path RUNPATH /usr/lib/*/llama [usr/libexec/*]

@@ -1,0 +1,5 @@
+Dynamically-load-WebUI-if-available.patch
+cmake-Install-impls-to-private-directories.patch
+reproducible-builds.patch
+Update-scripts-for-private-module-location.patch
+Fix-GCC-12-build-of-NPU-prefill.patch

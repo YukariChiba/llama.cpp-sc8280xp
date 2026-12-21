@@ -1,0 +1,11 @@
+usr/lib/${DEB_HOST_MULTIARCH}/libllama.so
+usr/lib/${DEB_HOST_MULTIARCH}/libllama-common.so
+usr/lib/${DEB_HOST_MULTIARCH}/libmtmd.so
+
+usr/lib/${DEB_HOST_MULTIARCH}/libggml*.so
+
+usr/include
+
+usr/lib/${DEB_HOST_MULTIARCH}/cmake/llama/*.cmake
+usr/lib/${DEB_HOST_MULTIARCH}/cmake/ggml/*.cmake
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/llama.pc

@@ -1,0 +1,6 @@
+# libllama is not yet stable, so it is installed to a private directory
+llama.cpp-examples-sc8280xp: custom-library-search-path RUNPATH /usr/lib/*/llama [usr/bin/*]
+
+llama.cpp-examples-sc8280xp: no-manual-page [usr/bin/llama-gen-docs]
+llama.cpp-examples-sc8280xp: no-manual-page [usr/bin/llama-lookup-merge]
+llama.cpp-examples-sc8280xp: no-manual-page [usr/bin/llama-convert-llama2c-to-ggml]

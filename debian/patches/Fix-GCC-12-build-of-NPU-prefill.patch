@@ -1,0 +1,36 @@
+From: Xilin Wu <sophon@radxa.com>
+Date: Mon, 21 Dec 2026 17:00:00 +0800
+Subject: Fix GCC 12 build of the NPU prefill callback
+
+GCC 12 rejects the conditional expression between a lambda and nullptr
+in process_mtmd_chunk(). Assign the callback through variables instead.
+
+Forwarded: not-needed
+---
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -946,6 +946,12 @@
+ 
+                 llama_pos new_n_past; // unused for now
+                 const bool on_tgt = lctx == slot.ctx_tgt;
++                mtmd_helper_post_decode_callback cb_fn = nullptr;
++                void * cb_user = nullptr;
++                if (on_tgt) {
++                    cb_fn = cb;
++                    cb_user = &cb_data;
++                }
+                 res = mtmd_helper_decode_image_chunk(
+                     mctx,
+                     lctx,
+@@ -955,8 +961,8 @@
+                     slot.id,
+                     llama_n_batch(lctx),
+                     &new_n_past,
+-                    on_tgt ? cb : nullptr,
+-                    on_tgt ? &cb_data : nullptr
++                    cb_fn,
++                    cb_user
+                 );
+                 if (res != 0) {
+                     SLT_ERR(slot, "failed to decode mtmd chunk, idx = %zu, res = %d\n", idx, res);

@@ -1,0 +1,361 @@
+Source: llama.cpp-sc8280xp
+Section: science
+Maintainer: Debian Deep Learning Team <debian-ai@lists.debian.org>
+Uploaders: Christian Kastner <ckk@debian.org>,
+           Mathieu Baudier <mbaudier@argeo.org>,
+Standards-Version: 4.7.4
+Vcs-Browser: https://salsa.debian.org/deeplearning-team/llama.cpp
+Vcs-Git: https://salsa.debian.org/deeplearning-team/llama.cpp.git
+Homepage: https://github.com/ggml-org/llama.cpp/
+Build-Depends: dh-sequence-bash-completion,
+               cmake,
+               dh-python,
+               dh-sequence-installsysusers,
+               debhelper-compat (= 13),
+               help2man,
+               libssl-dev,
+               pkgconf,
+               po-debconf,
+Build-Depends-Indep: dh-sequence-python3,
+                     python3-all,
+                     pybuild-plugin-pyproject,
+                     python3-poetry-core,
+                     python3-numpy,
+                     python3-tqdm,
+                     python3-yaml,
+                     python3-sentencepiece,
+                     python3-pytest,
+
+Package: llama.cpp-sc8280xp
+Architecture: all
+Multi-Arch: foreign
+Depends: llama.cpp-tools-sc8280xp,
+         ${misc:Depends},
+Recommends: llama.cpp-tools-extra-sc8280xp,
+            llama.cpp-services-sc8280xp,
+            python3-gguf-sc8280xp,
+Suggests: llama.cpp-examples-sc8280xp
+Provides: llama.cpp
+Breaks: llama.cpp
+Replaces: llama.cpp
+Description: LLM inference in C/C++ - metapackage (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ This package bundles ggml and includes the SC8280XP-specific backends and
+ server support. It can replace the stock llama.cpp packages.
+ .
+ This is a metapackage that either depends on all of the relevant binary
+ packages.
+
+Package: libllama1-sc8280xp
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        libggml,
+        libggml0,
+        libggml1,
+        libllama1
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          libggml,
+          libggml0,
+          libggml1,
+          libllama1
+Provides: libllama1 (= ${binary:Version})
+Description: LLM inference in C/C++ - libraries (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package contains the libllama, libllama-common and libmtmd libraries,
+ as well as the bundled ggml libraries. Note that the llama libraries are not
+ yet stable, so they are installed to private directories for now.
+
+Package: libllama-dev-sc8280xp
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libllama1-sc8280xp (= ${binary:Version}),
+         ${misc:Depends},
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        libggml,
+        libggml-dev,
+        libllama-dev
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          libggml,
+          libggml-dev,
+          libllama-dev
+Provides: libllama-dev (= ${binary:Version})
+Description: LLM inference in C/C++ - headers and development files (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ This package provides the llama.cpp library headers and development files,
+ including the bundled ggml headers and CMake package files. Note that these
+ libraries are not yet stable, so they are installed to private directories
+ for now.
+
+Package: llama.cpp-tools-sc8280xp
+Architecture: any
+Multi-Arch: foreign
+Depends: libllama1-sc8280xp (= ${binary:Version}),
+         debconf,
+         wget | curl,
+         ${misc:Depends},
+         ${shlibs:Depends},
+Suggests: llama.cpp-tools-webui-downloader
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        llama.cpp-tools
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          llama.cpp-tools
+Provides: llama.cpp-tools (= ${binary:Version})
+Description: LLM inference in C/C++ - main utilities (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package contains the subset of the most commonly used utilities:
+ llama-cli, llama-server, llama-bench, and llama-quantize.
+
+Package: llama.cpp-tools-extra-sc8280xp
+Architecture: any
+Multi-Arch: foreign
+Depends: llama.cpp-tools-sc8280xp (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        llama.cpp-tools-extra
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          llama.cpp-tools-extra
+Provides: llama.cpp-tools-extra (= ${binary:Version})
+Description: LLM inference in C/C++ - extra utilities (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package contains all tools that are not already shipped in package
+ llama.cpp-tools-sc8280xp.
+
+Package: llama.cpp-tools-conversion-sc8280xp
+Architecture: all
+Depends: python3,
+         python3-gguf-sc8280xp (= ${binary:Version}),
+         python3-huggingface-hub,
+         python3-numpy,
+         python3-protobuf,
+         python3-transformers,
+         python3-torch,
+         python3-sentencepiece,
+         python3-mistral-common,
+         ${misc:Depends},
+         ${python3:Depends},
+Breaks: llama.cpp-tools-conversion
+Replaces: llama.cpp-tools-conversion
+Provides: llama.cpp-tools-conversion (= ${binary:Version})
+Description: LLM inference in C/C++ - GGUF conversion utilities (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ This package contains the Python conversion scripts to the GGUF format
+ from the safetensors format in which the reference versions of machine learning
+ models are usually provided.
+
+Package: llama.cpp-services-sc8280xp
+Architecture: all
+Depends: llama.cpp-tools-sc8280xp (>= ${source:Version}~),
+         llama.cpp-tools-sc8280xp (<< ${source:Version}.1~),
+         ${misc:Depends},
+Breaks: llama.cpp-tools (<< 10192+dfsg-1~exp1),
+        llama.cpp-services
+Replaces: llama.cpp-tools (<< 10192+dfsg-1~exp1),
+          llama.cpp-services
+Provides: llama.cpp-services (= ${binary:Version})
+Description: LLM inference in C/C++ - systemd service files for utilities (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package ships systemd service files for some of the utilities. Currently,
+ only llama-server is supported.
+
+Package: llama.cpp-examples-sc8280xp
+Architecture: any
+Multi-Arch: foreign
+Depends: llama.cpp-tools-sc8280xp (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        llama.cpp-examples
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          llama.cpp-examples
+Provides: llama.cpp-examples (= ${binary:Version})
+Description: LLM inference in C/C++ - example programs (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package contains utilities that upstream ships as examples.
+
+Package: llama.cpp-tests-sc8280xp
+Architecture: any
+Multi-Arch: foreign
+Depends: libllama1-sc8280xp (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Breaks: llama.cpp (<< 5882+dfsg-3~exp1),
+        llama.cpp-tests
+Replaces: llama.cpp (<< 5882+dfsg-3~exp1),
+          llama.cpp-tests
+Provides: llama.cpp-tests (= ${binary:Version})
+Description: LLM inference in C/C++ - tests (SC8280XP build)
+ The main goal of llama.cpp is to enable LLM inference with minimal setup and
+ state-of-the-art performance on a wide range of hardware - locally and in the
+ cloud.
+ .
+  * Plain C/C++ implementation without any dependencies
+  * Apple silicon is a first-class citizen - optimized via ARM NEON, Accelerate
+    and Metal frameworks
+  * AVX, AVX2, AVX512 and AMX support for x86 architectures
+  * 1.5-bit, 2-bit, 3-bit, 4-bit, 5-bit, 6-bit, and 8-bit integer quantization
+    for faster inference and reduced memory use
+  * Custom CUDA kernels for running LLMs on NVIDIA GPUs (support for AMD GPUs
+    via HIP and Moore Threads MTT GPUs via MUSA)
+  * Vulkan and SYCL backend support
+  * CPU+GPU hybrid inference to partially accelerate models larger than the
+    total VRAM capacity
+ .
+ The compute functionality is provided by the bundled ggml library.
+ .
+ This package contains all of the test binaries, mainly for autopkgtests.
+
+Package: python3-gguf-sc8280xp
+Section: python
+Architecture: all
+Depends: ${python3:Depends},
+         ${misc:Depends},
+Suggests: python3-pyside6.qtcore,
+          python3-pyside6.qtwidgets,
+Breaks: python3-gguf
+Replaces: python3-gguf
+Provides: python3-gguf (= ${binary:Version})
+Description: Python library for working with GGUF files (SC8280XP build)
+ GGUF is a file format for storing models for inference with GGML and executors
+ based on GGML. GGUF is a binary format that is designed for fast loading and
+ saving of models, and for ease of reading. Models are traditionally developed
+ using PyTorch or another framework, and then converted to GGUF for use in
+ GGML.
+ .
+ This package provides a Python library for reading and writing files in the
+ GGUF format, and exposes this to the CLI in the form of a few utilities.
