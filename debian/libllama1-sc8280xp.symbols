@@ -4,6 +4,9 @@ libggml-base.so.1 libllama1-sc8280xp #MINVER#
 libggml-cpu.so.1 libllama1-sc8280xp #MINVER#
 * Build-Depends-Package: libllama-dev-sc8280xp
  (optional|regex).*@Base$ 1:1.1.1+dfsg-1sc8280xp1
+libggml-opencl.so.1 libllama1-sc8280xp #MINVER#
+* Build-Depends-Package: libllama-dev-sc8280xp
+ (optional|regex).*@Base$ 1:1.1.1+dfsg-1sc8280xp1
 libggml-rpc.so.1 libllama1-sc8280xp #MINVER#
 * Build-Depends-Package: libllama-dev-sc8280xp
  (optional|regex).*@Base$ 1:1.1.1+dfsg-1sc8280xp1
